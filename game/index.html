@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BotArena: sealed-bid bot duels</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./botarena.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/arena">Bot<span>Arena</span></a>
+  <nav class="tabs" aria-label="Screens">
+    <a href="#/arena" data-screen="arena">Arena</a>
+    <a href="#/replay" data-screen="replay">Replay</a>
+    <a href="#/leaderboard" data-screen="leaderboard">Leaderboard</a>
+    <a href="#/versions" data-screen="versions">Versions</a>
+    <a href="#/developer" data-screen="developer">Developer</a>
+  </nav>
+  <p class="rule-chip">30 orders · 24 capacity · cost 3/unit · low bid wins · tie → seat 1</p>
+</header>
+<main id="screen" aria-live="polite"></main>
+<script type="module" src="./src/botarena-app.js"></script>
+</body>
+</html>
