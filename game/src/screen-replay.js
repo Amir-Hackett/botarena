@@ -67,6 +67,7 @@ export async function renderReplay(app) {
           <div id="importStatus"></div>
         </section>
         <section class="panel" id="legScores"></section>
+        <section class="panel" id="whyCounts"></section>
       </aside>
     </div>`;
 
@@ -93,8 +94,8 @@ export async function renderReplay(app) {
         </div>
         <div>${winnerId ? robotSvg(winnerId, { size: 120, mood: 'win' }) : ''}</div>
       </div>`;
-    const lo = Math.max(0, Math.min(at - 3, flat.length - 7));
-    const rows = flat.slice(lo, lo + 7).map((f, i) => {
+    const lo = Math.max(0, Math.min(at - 2, flat.length - 6));
+    const rows = flat.slice(lo, lo + 6).map((f, i) => {
       const x = f.round;
       const cell = (k) => {
         const b = x.bids[k];
@@ -135,8 +136,26 @@ export async function renderReplay(app) {
     if (result.ok) app.go('replay', { from: 'import', leg: 1, order: 1 });
     else showStatus();
   });
+  app.root.querySelector('#whyCounts').innerHTML = whyCountsHtml(log, names);
   showStatus();
   sync();
+}
+
+/** How this duel's 60 orders were settled, and every refused bid by reason: counted from the log. */
+function whyCountsHtml(log, names) {
+  const rounds = log.legs.flatMap((l) => l.rounds);
+  const count = (why) => rounds.filter((r) => r.why === why).length;
+  const refused = {};
+  for (const r of rounds) for (const k of ['A', 'B']) {
+    const b = r.bids[k];
+    if (b.status === 'invalid') refused[b.reason] = (refused[b.reason] ?? 0) + 1;
+  }
+  const passes = (k) => rounds.filter((r) => r.bids[k].status === 'pass').length;
+  const refusedText = Object.keys(refused).length ? Object.entries(refused).map(([why, n]) => `${n} ${esc(why)}`).join(', ') : 'none';
+  return `<h3>Why, over all 60 orders</h3>
+    <p style="margin:0;font-size:17px;line-height:1.55;font-weight:600">${count('low bid wins')} low bid wins · ${count('tie, seat 1 wins')} ties to seat 1<br>
+    ${count('only valid bid')} only valid bid · ${count('no valid bid')} no valid bid<br>
+    passes: ${esc(names.A)} ${passes('A')}, ${esc(names.B)} ${passes('B')}<br>refused bids: ${refusedText}</p>`;
 }
 
 function refOfLabel(label) {

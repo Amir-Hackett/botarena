@@ -104,7 +104,7 @@ function stageHtml(log, flat, at, animate) {
     return `<section class="fighter ${r.winner === k ? 'winner' : ''}" style="--bot:${lookOf(id).color}">
       <div class="name">${esc(names[k])}</div>
       <div class="seat">v${esc(log.bots[k].version)} · seat ${k === seat1 ? '1<span class="prio">wins ties</span>' : '2'}</div>
-      ${robotSvg(id, { size: 170, facing: k === 'A' ? 'right' : 'left', mood })}
+      ${robotSvg(id, { size: 176, facing: k === 'A' ? 'right' : 'left', mood })}
       <div class="gauge"><div class="cells">${cells}</div>
         <div class="label"><span>capacity</span><span><b>${cap}</b> / ${START_CAPACITY}</span></div></div>
       <div class="scorebox"><div><div class="n">${r.score[k]}</div><div class="k">LEG ${cur.leg}</div></div>
@@ -149,11 +149,22 @@ function stageHtml(log, flat, at, animate) {
           <div class="fact"><div class="n">${r.ceiling}</div><div class="k">CEILING</div></div>
         </div>
         <div class="bids">${bidCard('A')}${bidCard('B')}</div>
-        <div class="verdict"><div class="big">${verdict}</div><div class="sum">${esc(orderSum(log, r))}</div></div>
+        <div class="verdict"><div class="big">${verdict}</div><div class="sum">${esc(orderSum(log, r))}</div>
+          <div class="math">${esc(moneyLine(names, r))}</div></div>
       </div>
       ${fighter('B')}
     </div>
-    <div class="strip">${strips}</div>`;
+    <div class="strip">${strips}</div>
+    <div class="ticker">${flat.slice(Math.max(0, at - 4), at - 1).reverse().map((f) => `<div><b>L${f.leg} #${f.round.n}</b> ${esc(orderSum(log, f.round))}</div>`).join('') || '<div class="muted">The first order: no earlier orders yet.</div>'}</div>
+    <div class="legend"><span>Cell = winning price, colour = winner</span><span><i style="background:#2a3140"></i>no valid bid</span>
+      <span>Capacity: <i style="background:#3b2830"></i>spent this order</span><span>Ties go to seat 1 · seats swap in leg 2</span></div>`;
+}
+
+/** The winner's money and capacity, as arithmetic: "Tactic earns 16 − 12 = +4 · capacity 15 − 4 = 11". */
+function moneyLine(names, r) {
+  if (r.winner === null) return 'Nobody earns or spends anything on this order.';
+  const before = r.capacity[r.winner] + r.size;
+  return `${names[r.winner]} earns ${r.price} − ${r.cost} = ${signed(r.profit)} · capacity ${before} − ${r.size} = ${r.capacity[r.winner]}`;
 }
 
 let hashMemo = { log: null, hash: '' };
