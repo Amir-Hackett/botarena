@@ -9,12 +9,12 @@ import { runLeague } from './round-robin-leaderboard.js';
 import { compareVersions } from './version-comparison.js';
 import { ALL_BOT_VERSIONS, BUILT_IN_BOTS, engineBot, findBot } from './built-in-bots.js';
 import { runPastedDuel } from './pasted-bot-runner.js';
-import { escapeHtml } from './escape-html.js';
 import { renderArena } from './screen-arena.js';
 import { renderReplay } from './screen-replay.js';
 import { renderLeaderboard } from './screen-leaderboard.js';
 import { renderVersions } from './screen-versions.js';
 import { renderDeveloper, EXAMPLE_BOT_SOURCE } from './screen-developer.js';
+import { escapeHtml } from './escape-html.js';
 
 export const SCREENS = ['arena', 'replay', 'leaderboard', 'versions', 'developer'];
 
